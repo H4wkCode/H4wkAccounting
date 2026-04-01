@@ -1,0 +1,354 @@
+<Window x:Class="H4wkAccounting.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:H4wkAccounting.ViewModels"
+        xmlns:conv="clr-namespace:H4wkAccounting.Converters"
+        Title="H4wk Muhasebe - Basit Usul Gelir Gider Takibi"
+        Icon="Assets/hawk.ico"
+        Height="720" Width="1100"
+        MinHeight="500" MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#F5F5F5">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <conv:TransactionTypeToStringConverter x:Key="TypeToString"/>
+        <conv:TransactionTypeToColorConverter x:Key="TypeToColor"/>
+        <conv:DecimalToStringConverter x:Key="DecimalToString"/>
+        <conv:BakiyeToColorConverter x:Key="BakiyeToColor"/>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.15" Color="Black"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#555"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="ComboStyle" TargetType="ComboBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <ControlTemplate x:Key="BtnTpl" TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style x:Key="BtnPrimary" TargetType="Button">
+            <Setter Property="Template" Value="{StaticResource BtnTpl}"/>
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+        </Style>
+
+        <Style x:Key="BtnSuccess" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+            <Setter Property="Background" Value="#16A34A"/>
+        </Style>
+
+        <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+            <Setter Property="Background" Value="#DC2626"/>
+        </Style>
+
+        <Style x:Key="BtnSecondary" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+            <Setter Property="Background" Value="#6B7280"/>
+        </Style>
+
+        <Style x:Key="SummaryValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Background="#1E293B" Margin="4,4,4,8">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="H4WK MUHASEBE" FontSize="18" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                <TextBlock Text="Basit Usul Gelir - Gider Takip Sistemi" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ÖZET KARTLAR -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="TOPLAM GELİR" Style="{StaticResource LabelStyle}" Foreground="#16A34A"/>
+                    <TextBlock Text="{Binding ToplamGelir, StringFormat='₺ {0:N2}'}"
+                               Style="{StaticResource SummaryValue}" Foreground="#16A34A"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="TOPLAM GİDER" Style="{StaticResource LabelStyle}" Foreground="#DC2626"/>
+                    <TextBlock Text="{Binding ToplamGider, StringFormat='₺ {0:N2}'}"
+                               Style="{StaticResource SummaryValue}" Foreground="#DC2626"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="BAKİYE" Style="{StaticResource LabelStyle}" Foreground="#2563EB"/>
+                    <TextBlock Text="{Binding Bakiye, StringFormat='₺ {0:N2}'}"
+                               Style="{StaticResource SummaryValue}"
+                               Foreground="{Binding Bakiye, Converter={StaticResource BakiyeToColor}}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- KAYIT FORMU (sol) + İŞLEM LİSTESİ (sağ) -->
+        <Grid Grid.Row="2" Grid.RowSpan="3" Margin="0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" MinWidth="240" MaxWidth="340"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- KAYIT FORMU - Sol taraf, form şeklinde alt alta -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="Kayıt İşlemleri" FontSize="14" FontWeight="Bold" Foreground="#1E293B" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Tarih" Style="{StaticResource LabelStyle}"/>
+                    <DatePicker SelectedDate="{Binding Tarih}" FontSize="13" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Tür" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox Style="{StaticResource ComboStyle}" SelectedIndex="{Binding Tur}">
+                        <ComboBoxItem Content="Gelir"/>
+                        <ComboBoxItem Content="Gider"/>
+                    </ComboBox>
+
+                    <TextBlock Text="Kategori" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox Style="{StaticResource ComboStyle}" IsEditable="True"
+                              Text="{Binding Kategori, UpdateSourceTrigger=PropertyChanged}"
+                              ItemsSource="{Binding Kategoriler}"/>
+
+                    <TextBlock Text="Tutar (₺)" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Style="{StaticResource InputStyle}"
+                             Text="{Binding Tutar, Converter={StaticResource DecimalToString}, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Açıklama" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Style="{StaticResource InputStyle}"
+                             Text="{Binding Aciklama, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Not (Opsiyonel)" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Style="{StaticResource InputStyle}"
+                             Text="{Binding Not, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Butonlar 2x2 grid -->
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="4"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+
+                        <Button Grid.Column="0" Grid.Row="0" Content="Kaydet" Style="{StaticResource BtnPrimary}" HorizontalAlignment="Stretch" Margin="0,0,0,4" Command="{Binding KaydetCommand}"/>
+                        <Button Grid.Column="2" Grid.Row="0" Content="Güncelle" Style="{StaticResource BtnSuccess}" HorizontalAlignment="Stretch" Margin="0,0,0,4" Command="{Binding GuncelleCommand}"/>
+                        <Button Grid.Column="0" Grid.Row="1" Content="Sil" Style="{StaticResource BtnDanger}" HorizontalAlignment="Stretch" Margin="0" Command="{Binding SilCommand}"/>
+                        <Button Grid.Column="2" Grid.Row="1" Content="Temizle" Style="{StaticResource BtnSecondary}" HorizontalAlignment="Stretch" Margin="0" Command="{Binding TemizleCommand}"/>
+                    </Grid>
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- SAĞ TARAF: Filtre toolbar + Liste -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- FİLTRE TOOLBAR -->
+                <Border Grid.Row="0" Background="White" CornerRadius="8,8,0,0" Padding="12,10" Margin="4,4,4,0">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.08" Color="Black"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Üst satır: Başlık + Arama -->
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#1E293B" FontWeight="Bold" FontSize="14">
+                                <Run Text="İşlem Listesi ("/>
+                                <Run Text="{Binding Transactions.Count, Mode=OneWay}"/>
+                                <Run Text=" kayıt)"/>
+                            </TextBlock>
+
+                            <TextBox Grid.Column="1" Style="{StaticResource InputStyle}" Margin="0"
+                                     Text="{Binding AramaMetni, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Grid>
+
+                        <!-- Alt satır: Tarihler + Tür + Butonlar -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Tarih:" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" Foreground="#64748B"/>
+                            <DatePicker Grid.Column="1" SelectedDate="{Binding BaslangicTarihi}" FontSize="13" Padding="4,4" SelectedDateFormat="Short"/>
+
+                            <TextBlock Grid.Column="2" Text=" - " VerticalAlignment="Center" Margin="4,0" FontSize="12" Foreground="#64748B"/>
+                            <DatePicker Grid.Column="3" SelectedDate="{Binding BitisTarihi}" FontSize="13" Padding="4,4" SelectedDateFormat="Short"/>
+
+                            <ComboBox Grid.Column="5" Style="{StaticResource ComboStyle}" Margin="0"
+                                      SelectedIndex="{Binding SelectedTurFilter}">
+                                <ComboBoxItem Content="Tümü"/>
+                                <ComboBoxItem Content="Gelir"/>
+                                <ComboBoxItem Content="Gider"/>
+                            </ComboBox>
+
+                            <Button Grid.Column="7" Content="Ara" Style="{StaticResource BtnPrimary}" Padding="12,6" Command="{Binding AraCommand}"/>
+                            <Button Grid.Column="8" Content="Temizle" Style="{StaticResource BtnSecondary}" Padding="12,6" Command="{Binding FiltreTemizleCommand}"/>
+                            <Button Grid.Column="9" Content="Excel" Style="{StaticResource BtnSuccess}" Padding="12,6" Margin="0" Command="{Binding ExcelAktarCommand}"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- İŞLEM LİSTESİ -->
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}" CornerRadius="0,0,8,8" Margin="4,0,4,4">
+                    <DataGrid ItemsSource="{Binding Transactions}"
+                              SelectedItem="{Binding SelectedTransaction}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              AlternatingRowBackground="#F8FAFC"
+                              RowBackground="White"
+                              BorderBrush="#E2E8F0"
+                              BorderThickness="1"
+                              FontSize="13"
+                              VerticalScrollBarVisibility="Auto">
+
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#F1F5F9"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Padding" Value="8,4"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#DBEAFE"/>
+                                        <Setter Property="Foreground" Value="#1E293B"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Tarih" Binding="{Binding Tarih, StringFormat='dd.MM.yyyy'}" Width="90"/>
+                            <DataGridTemplateColumn Header="Tür" Width="65">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Tur, Converter={StaticResource TypeToString}}"
+                                                   Foreground="{Binding Tur, Converter={StaticResource TypeToColor}}"
+                                                   FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="100"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Aciklama}" Width="*"/>
+                            <DataGridTemplateColumn Header="Tutar" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Tutar, StringFormat='₺ {0:N2}'}"
+                                                   Foreground="{Binding Tur, Converter={StaticResource TypeToColor}}"
+                                                   FontWeight="SemiBold" TextAlignment="Right"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Not" Binding="{Binding Not}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
